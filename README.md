@@ -71,3 +71,35 @@ node tools/html_render_test.mjs        # 卡片渲染（DOM 桩，不联网）
 - 所有脚本只调用官方余额/用量接口，**不走模型，不消耗任何模型额度**。
 - 卡片样式使用 Kimi Work 小组件的设计变量（`--kimi-*`），在别的容器里渲染时会优雅降级。
 - 凭据均为本地保存，本仓库不包含任何真实密钥。
+
+## Kimi 令牌怎么续（重要）
+
+`kimi.com` 的 `refresh_token` 是**一次性**的：每用一次就作废，服务端同时签发一条新的。
+所以同一条令牌链**只能有一个使用者**。Kimi App 和自动化脚本共用同一条链时会互相踢，
+症状就是卡片报 `HTTP 401 {"error_type":"auth.token.invalid","message":"您的授权已过期"}`。
+
+当前做法：给脚本一条**独立的登录会话**，与 Kimi App 完全隔离。
+
+- 专用浏览器配置目录：`~/Library/Application Support/dsh-kimi-browser`
+  （只会登录过 kimi.com，不碰日常浏览器数据）
+- 从里面取当前令牌：
+
+  ```bash
+  python3 tools/kimi_token.py            # 看有没有、还剩多久
+  python3 tools/kimi_token.py --print-refresh   # 打印 refresh_token
+  ```
+
+- 把取到的 refresh_token 写进两个自动化的凭据文件（内容相同）：
+
+  ```
+  .../automations/automation_fe966618-.../assets/kimi_refresh.txt   # 订阅用量
+  .../automations/automation_a8ec699f-.../assets/kimi_refresh.txt   # 加油包
+  ```
+
+- 之后每次运行脚本会自己刷新并原子写回文件，不需要人工干预。
+
+**什么时候要重新登录**：专用目录里的登录过期（通常几个月）、或者换了机器/清了浏览器数据。
+恢复步骤：用该配置目录的 Chrome 重新登录 kimi.com，再跑一次 `tools/kimi_token.py --print-refresh`，
+覆盖上面两个文件即可。不要在别处用同一账号反复登录同一账号的网页版，会继续互相踢。
+
+`tools/kimi_token.py` 只用标准库实现（自带 raw snappy 解码 + LevelDB 表/日志解析），不需要装第三方包。
