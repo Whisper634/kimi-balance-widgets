@@ -85,10 +85,10 @@ def derived(left, total, month_used, cycle_end, assets_dir):
     }
 
 
-def post_rpc(path, token):
+def post_rpc(path, token, body=None):
     req = urllib.request.Request(
         BASE + path,
-        data=b"{}",
+        data=json.dumps(body).encode() if body else b"{}",
         method="POST",
         headers={
             "Authorization": "Bearer %s" % token,
@@ -169,6 +169,18 @@ def run(ctx):
     total = yen(w.get("moneyTotal"))
     month_used = yen(w.get("monthlyUsed"))
     cycle_end = w.get("monthlyCycleEnd", "") or ""
+
+    details = []
+    try:
+        acts = post_rpc(
+            "/apiv2/kimi.gateway.membership.v2.MembershipService/ListBalanceActions",
+            access,
+            {"page_size": 20, "filter": {"unit": "UNIT_CREDIT", "balance_types": ["BOOSTER"]}},
+        )
+        details = insights.action_rows(acts.get("actions"), "money", 8)
+    except Exception:
+        details = []
+
     artifact = {
         "ok": True,
         "status": w.get("status", ""),
@@ -183,6 +195,7 @@ def run(ctx):
         "monthlyChargeLimit": yen(w.get("monthlyChargeLimit")),
         "cycleStart": w.get("monthlyCycleStart", "") or "",
         "cycleEnd": cycle_end,
+        "details": details,
         "updatedAt": datetime.now(timezone.utc).isoformat(),
     }
     artifact.update(derived(left, total, month_used, cycle_end, ASSETS))

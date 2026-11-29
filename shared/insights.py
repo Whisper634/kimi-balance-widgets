@@ -403,3 +403,48 @@ def usage_series(points, max_points=8):
         bj = sel[i][0] + timedelta(hours=8)
         out.append({"label": bj.strftime("%H:%M"), "v": round(max(0.0, drop), 4)})
     return {"kind": "usage", "points": out}
+
+
+def iso_label(value, tz_hours: int = 8) -> str:
+    """ISO 时间戳 -> 本地「MM-DD HH:mm」。"""
+    ts = parse_ts(value)
+    if ts is None:
+        return ""
+    return (ts + timedelta(hours=tz_hours)).strftime("%m-%d %H:%M")
+
+
+def action_rows(actions, mode: str = "pct", limit: int = 8, tz_hours: int = 8):
+    """把 ListBalanceActions 的 actions 转成卡片上的明细行。
+
+    mode="pct"（订阅额度）用 items[0].amountRatio，mode="money"（加油包）用 items[0].amount（1e-8 元）。
+    服务端按时间倒序返回，这里原样取前 limit 条。
+    """
+    rows = []
+    for a in actions or []:
+        items = a.get("items") or []
+        if not items:
+            continue
+        raw = items[0] or {}
+        if mode == "money":
+            try:
+                yuan = int(raw.get("amount") or 0) / 1e8
+            except (TypeError, ValueError):
+                continue
+            text = ("¥%.2f" % yuan) if yuan >= 0.01 else "<¥0.01"
+            val = round(yuan, 4)
+        else:
+            try:
+                pct = float(raw.get("amountRatio") or 0) * 100
+            except (TypeError, ValueError):
+                continue
+            text = "%.2f%%" % pct
+            val = round(pct, 4)
+        rows.append({
+            "title": (a.get("title") or a.get("feature") or "").strip(),
+            "t": iso_label(a.get("timestamp"), tz_hours),
+            "v": text,
+            "raw": val,
+        })
+        if len(rows) >= limit:
+            break
+    return rows

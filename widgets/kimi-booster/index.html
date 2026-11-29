@@ -38,6 +38,14 @@
   .charts { display: flex; gap: 10px; margin-block-start: var(--kimi-space-3); }
   .charts > .chart-box { flex: 1; min-width: 0; }
   .charts svg { display: block; width: 100%; height: auto; max-height: 150px; }
+  .details { margin-block-start: var(--kimi-space-3); padding-block-start: var(--kimi-space-3); border-block-start: 0.5px solid var(--kimi-color-border); }
+  .details .hd { font-size: 12px; color: var(--kimi-color-text-tertiary); margin-block-end: 6px; }
+  .details .list { max-height: 184px; overflow-y: auto; }
+  .details .drow { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-block: 5px; border-block-end: 0.5px solid var(--kimi-color-border); }
+  .details .drow:last-child { border-block-end: none; }
+  .details .lt { font-size: 12.5px; color: var(--kimi-color-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 76%; }
+  .details .ts { font-size: 11px; color: var(--kimi-color-text-tertiary); margin-block-start: 1px; }
+  .details .rv { font-size: 12.5px; color: var(--kimi-color-text-secondary); }
   .chart-cap { font-size: 10.5px; color: var(--kimi-color-text-tertiary); margin-block-start: 2px; }
   .chart-empty { font-size: 12px; color: var(--kimi-color-text-tertiary); padding-block: 40px; text-align: center; }
   .insight { margin-block-start: var(--kimi-space-3); padding: var(--kimi-space-2) var(--kimi-space-3); border-radius: var(--kimi-radius-panel); background: color-mix(in srgb, var(--kimi-color-text-tertiary) 10%, transparent); font-size: 12.5px; line-height: 1.45; color: var(--kimi-color-text-secondary); }
@@ -58,6 +66,7 @@
     <div class="chart-box"><div id="chart-hour"></div><div class="chart-cap" id="chart-hour-cap">最近采样消耗</div></div>
     <div class="chart-box"><div id="chart-day"></div><div class="chart-cap">近 14 天每日</div></div>
   </div>
+  <div id="details"></div>
 </div>
 
 <script>
@@ -170,6 +179,21 @@
       dots + xa + '</svg>';
   }
 
+  function renderDetails(d) {
+    var box = document.getElementById('details');
+    if (!box) return;
+    var rows = (d && d.details) || [];
+    var head = '<div class="hd">最近使用明细' + (rows.length ? '（' + rows.length + ' 条）' : '') + '</div>';
+    if (!rows.length) {
+      box.innerHTML = head + '<div class="drow"><div class="ts">暂无明细</div></div>';
+      return;
+    }
+    box.innerHTML = head + '<div class="list">' + rows.map(function (r) {
+      return '<div class="drow"><div><div class="lt">' + escapeHtml(r.title || '') + '</div><div class="ts">' +
+        escapeHtml(r.t || '') + '</div></div><div class="rv num">' + escapeHtml(r.v || '') + '</div></div>';
+    }).join('') + '</div>';
+  }
+
   function paintCharts(d) {
     var hour = document.getElementById('chart-hour'), day = document.getElementById('chart-day');
     if (!hour || !day) return;
@@ -199,6 +223,7 @@
     var box = document.getElementById('insight');
     if (box) box.innerHTML = insightHtml(d);
     paintCharts(d);
+    renderDetails(d);
   };
 
   var W = window.DaimonWidget;

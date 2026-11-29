@@ -100,6 +100,10 @@ els = runCard('widgets/kimi-subscription-usage/index.html', {
     hour: { kind: 'usage', unit: 'pct', points: [{ label: '17:00', v: 0.2 }, { label: '17:30', v: 0.3 }] },
     '14d': { kind: 'usage', unit: 'pct', points: [{ label: '10-28', v: 3.1 }, { label: '10-29', v: 6.0 }] },
   },
+  details: [
+    { title: 'K2.8 Preview: 无聊宿舍 (5)', t: '11-29 17:32', v: '0.12%' },
+    { title: 'Kimi Work - Desktop Work', t: '11-29 17:47', v: '0.03%' },
+  ],
   level: 'alert', burnPerDay: 8.5, daysLeft: 4.9, daysToReset: 26,
   exhaustAt: '2026-10-29T00:00:00+00:00', windowDays: 7, samples: 30,
   hint: '撑不到重置；订阅打光后还有加油包 ¥25.00 兜底',
@@ -111,6 +115,9 @@ ok('加油包余额渲染 ¥25.00', els.body.innerHTML.includes('25.00'))
 ok('加油包总额渲染 ¥200.00', els.body.innerHTML.includes('200.00'))
 ok('决策行带加油包兜底', els.insight.innerHTML.includes('加油包 ¥25.00'))
 ok('订阅卡也有双图', els['chart-hour'].innerHTML.includes('<svg') && els['chart-day'].innerHTML.includes('<svg'))
+ok('订阅卡渲染使用明细标题', els.details.innerHTML.includes('最近使用明细'))
+ok('订阅卡明细行有标题与百分比', els.details.innerHTML.includes('无聊宿舍') && els.details.innerHTML.includes('0.12%'))
+ok('订阅卡明细行有时间', els.details.innerHTML.includes('17:32'))
 
 console.log('[卡片 4] 火山免费额度（价值排序）')
 els = runCard('widgets/volc-engine-quota/index.html', {
@@ -140,6 +147,10 @@ els = runCard('widgets/kimi-booster/index.html', {
     hour: { kind: 'usage', unit: 'money', points: [{ label: '17:00', v: 0 }, { label: '17:20', v: 1.2 }, { label: '17:40', v: 0.8 }] },
     '14d': { kind: 'usage', unit: 'money', points: [{ label: '10-28', v: 0 }, { label: '10-29', v: 2.5 }] },
   },
+  details: [
+    { title: 'Kimi Work - Desktop Work', t: '11-16 17:21', v: '¥0.17' },
+    { title: 'Kimi Work - Desktop Work', t: '11-16 17:19', v: '<¥0.01' },
+  ],
   level: 'warn', burnPerDay: 2.5, daysLeft: 10, exhaustAt: '2026-11-10T00:00:00+00:00',
   windowDays: 7, samples: 6, hint: '余额 ¥25.00（已用 87.5%）· 日均 ¥2.50 · 还能撑 10 天',
 })
@@ -150,6 +161,7 @@ ok('决策行用了后端 hint', els.insight.innerHTML.includes('还能撑 10 �
 ok('决策行按级别带 class', els.insight.innerHTML.includes('insight warn'))
 ok('加油包卡也有双图', els['chart-hour'].innerHTML.includes('<svg') && els['chart-day'].innerHTML.includes('<svg'))
 ok('加油包左图标题是最近采样消耗', els['chart-hour-cap'].textContent.indexOf('最近') === 0)
+ok('加油包卡渲染使用明细', els.details.innerHTML.includes('最近使用明细') && els.details.innerHTML.includes('¥0.17'))
 
 console.log('')
 if (fails) {

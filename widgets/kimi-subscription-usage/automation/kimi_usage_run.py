@@ -87,10 +87,10 @@ def derived(remaining_pct, reset_at, assets_dir, booster_left=None):
     }
 
 
-def post_rpc(path, token):
+def post_rpc(path, token, body=None):
     req = urllib.request.Request(
         BASE + path,
-        data=b"{}",
+        data=json.dumps(body).encode() if body else b"{}",
         method="POST",
         headers={
             "Authorization": f"Bearer {token}",
@@ -150,6 +150,17 @@ def run(ctx):
     except Exception:
         pass
 
+    details = []
+    try:
+        acts = post_rpc(
+            "/apiv2/kimi.gateway.membership.v2.MembershipService/ListBalanceActions",
+            access,
+            {"page_size": 20, "filter": {"unit": "UNIT_CREDIT", "balance_types": ["SUBSCRIPTION"]}},
+        )
+        details = insights.action_rows(acts.get("actions"), "pct", 8)
+    except Exception:
+        details = []
+
     bal = stats.get("subscriptionBalance") or {}
     ratio = float(bal.get("amountUsedRatio", 0) or 0) * 100
     code_ratio = float(bal.get("kimiCodeUsedRatio", 0) or 0) * 100
@@ -178,6 +189,7 @@ def run(ctx):
         "boostLeft": boost_left,
         "boostTotal": boost_total,
         "boostMonthlyUsed": boost_used,
+        "details": details,
         "updatedAt": datetime.now(timezone.utc).isoformat(),
     }
     artifact.update(derived(remaining_pct, artifact["resetAt"], ASSETS, boost_left))
