@@ -37,7 +37,7 @@
   .dot { width: 8px; height: 8px; border-radius: var(--kimi-radius-full); background: var(--kimi-color-warning); flex: none; }
   .charts { display: flex; gap: 10px; margin-block-start: var(--kimi-space-3); }
   .charts > .chart-box { flex: 1; min-width: 0; }
-  .charts svg { display: block; width: 100%; height: auto; max-height: 150px; }
+  .charts svg { display: block; width: 100%; height: auto; max-height: 128px; }
   .details { margin-block-start: var(--kimi-space-3); padding-block-start: var(--kimi-space-3); border-block-start: 0.5px solid var(--kimi-color-border); }
   .details .hd { font-size: 12px; color: var(--kimi-color-text-tertiary); margin-block-end: 6px; }
   .details .list { max-height: 184px; overflow-y: auto; }
@@ -183,15 +183,24 @@
     var box = document.getElementById('details');
     if (!box) return;
     var rows = (d && d.details) || [];
-    var head = '<div class="hd">最近使用明细' + (rows.length ? '（' + rows.length + ' 条）' : '') + '</div>';
+    var headStyle = 'font-size:12px;color:#8b949e;margin:0 0 6px;';
+    var boxStyle = 'margin-top:12px;padding-top:10px;border-top:1px solid #21262d;';
+    var head = '<div style="' + headStyle + '">最近使用明细' + (rows.length ? '（' + rows.length + ' 条）' : '') + '</div>';
     if (!rows.length) {
-      box.innerHTML = head + '<div class="drow"><div class="ts">暂无明细</div></div>';
+      box.innerHTML = '<div style="' + boxStyle + '">' + head + '<div style="font-size:12px;color:#6e7681;">暂无明细</div></div>';
       return;
     }
-    box.innerHTML = head + '<div class="list">' + rows.map(function (r) {
-      return '<div class="drow"><div><div class="lt">' + escapeHtml(r.title || '') + '</div><div class="ts">' +
-        escapeHtml(r.t || '') + '</div></div><div class="rv num">' + escapeHtml(r.v || '') + '</div></div>';
-    }).join('') + '</div>';
+    var listStyle = 'max-height:168px;overflow-y:auto;';
+    var html = rows.map(function (r) {
+      return '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:6px 0;border-bottom:1px solid #1b1f26;">' +
+        '<div style="min-width:0;flex:1;">' +
+          '<div style="font-size:13px;line-height:1.35;color:#c9d1d9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(r.title || '') + '</div>' +
+          '<div style="font-size:11px;color:#6e7681;margin-top:2px;">' + escapeHtml(r.t || '') + '</div>' +
+        '</div>' +
+        '<div style="font-size:13px;color:#afb8c1;white-space:nowrap;font-variant-numeric:tabular-nums;">' + escapeHtml(r.v || '') + '</div>' +
+      '</div>';
+    }).join('');
+    box.innerHTML = '<div style="' + boxStyle + '">' + head + '<div style="' + listStyle + '">' + html + '</div></div>';
   }
 
   function paintCharts(d) {
