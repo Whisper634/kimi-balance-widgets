@@ -40,6 +40,7 @@ def derived(total, assets_dir):
     rate = insights.rate_per_day(points, th["windowDays"])
     days, exhaust_at = insights.project(total, rate)
     level = insights.level_for_money(total, th["balanceWarn"], th["balanceAlert"])
+    details = insights.drop_rows(points, 8)
     return {
         "level": level,
         "peakShare": insights.peak_share(points),
@@ -48,6 +49,7 @@ def derived(total, assets_dir):
         "exhaustAt": exhaust_at,
         "windowDays": int(th["windowDays"]),
         "samples": len(points),
+        "details": details,
         "series": insights.daily_usage(points, 14),
         "charts": {
             "hour": insights.usage_series(points, 8),

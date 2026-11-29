@@ -65,8 +65,14 @@ let els = runCard('widgets/deepseek-balance/index.html', {
   },
   level: 'ok', burnPerDay: 0.21, daysLeft: 459.5, exhaustAt: '2028-01-03T00:00:00+00:00',
   windowDays: 7, samples: 12, hint: '日均 ¥0.21',
+  details: [
+    { title: '消耗', t: '11-29 18:00', v: '−¥5.72' },
+    { title: '充值', t: '11-29 14:00', v: '+¥50.00' },
+  ],
 })
 ok('余额渲染出来了', els.body.innerHTML.includes('96.50'))
+ok('DeepSeek 卡渲染使用明细', els.details.innerHTML.includes('最近使用明细') && els.details.innerHTML.includes('11-29 18:00'))
+ok('DeepSeek 卡明细显示消耗与充值', els.details.innerHTML.includes('5.72') && els.details.innerHTML.includes('50.00'))
 ok('决策行有日均与天数', els.insight.innerHTML.includes('日均') && els.insight.innerHTML.includes('天'))
 ok('决策行按级别带 class', els.insight.innerHTML.includes('insight ok'))
 ok('左图（最近采样消耗）渲染出来了', els['chart-hour'].innerHTML.includes('<svg'))

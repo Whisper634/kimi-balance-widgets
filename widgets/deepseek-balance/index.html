@@ -55,6 +55,7 @@
     <div class="chart-box"><div id="chart-hour"></div><div class="chart-cap" id="chart-hour-cap">近 1 小时</div></div>
     <div class="chart-box"><div id="chart-day"></div><div class="chart-cap">近 14 天每日</div></div>
   </div>
+  <div id="details"></div>
 </div>
 
 <script>
@@ -89,6 +90,7 @@
       '<div class="item"><div class="k">充值余额</div><div class="v num">' + fmt(d.toppedUp) + '</div></div>' +
       '<div class="item"><div class="k">赠送余额</div><div class="v num">' + fmt(d.granted) + '</div></div>' +
       '</div>';
+    renderDetails(d);
   }
 
   function fmtRate(n) {
@@ -155,6 +157,30 @@
       '<polyline points="' + line + '" fill="none" stroke="var(--kimi-color-accent)" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/>' +
       dots + xa + '</svg>';
   }
+  function renderDetails(d) {
+    var box = document.getElementById('details');
+    if (!box) return;
+    var rows = (d && d.details) || [];
+    var headStyle = 'font-size:12px;color:#8b949e;margin:0 0 6px;';
+    var boxStyle = 'margin-top:12px;padding-top:10px;border-top:1px solid #21262d;';
+    var head = '<div style="' + headStyle + '">最近使用明细' + (rows.length ? '（' + rows.length + ' 条）' : '') + '</div>';
+    if (!rows.length) {
+      box.innerHTML = '<div style="' + boxStyle + '">' + head + '<div style="font-size:12px;color:#6e7681;">暂无明细</div></div>';
+      return;
+    }
+    var listStyle = 'max-height:168px;overflow-y:auto;';
+    var html = rows.map(function (r) {
+      return '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:6px 0;border-bottom:1px solid #1b1f26;">' +
+        '<div style="min-width:0;flex:1;">' +
+          '<div style="font-size:13px;line-height:1.35;color:#c9d1d9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(r.title || '') + '</div>' +
+          '<div style="font-size:11px;color:#6e7681;margin-top:2px;">' + escapeHtml(r.t || '') + '</div>' +
+        '</div>' +
+        '<div style="font-size:13px;color:#afb8c1;white-space:nowrap;font-variant-numeric:tabular-nums;">' + escapeHtml(r.v || '') + '</div>' +
+      '</div>';
+    }).join('');
+    box.innerHTML = '<div style="' + boxStyle + '">' + head + '<div style="' + listStyle + '">' + html + '</div></div>';
+  }
+
   function paintCharts(d) {
     var hour = document.getElementById('chart-hour'), day = document.getElementById('chart-day');
     if (!hour || !day) return;

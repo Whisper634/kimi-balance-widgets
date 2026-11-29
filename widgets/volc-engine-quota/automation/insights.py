@@ -448,3 +448,33 @@ def action_rows(actions, mode: str = "pct", limit: int = 8, tz_hours: int = 8):
         if len(rows) >= limit:
             break
     return rows
+
+
+def drop_rows(points, limit: int = 8, tz_hours: int = 8):
+    """把采样点转成「最近消耗」明细：每段下降记一次消耗，上涨记充值，不变记持平。"""
+    pts = []
+    for p in points or []:
+        t = parse_ts(p.get("t"))
+        try:
+            v = float(p.get("v"))
+        except (TypeError, ValueError):
+            continue
+        if t:
+            pts.append((t, v))
+    pts.sort(key=lambda x: x[0])
+    sel = pts
+    rows = []
+    for i in range(len(sel) - 1, 0, -1):
+        cur_ts, cur_val = sel[i]
+        prev_val = sel[i - 1][1]
+        delta = prev_val - cur_val
+        if delta > 0.005:
+            title, text = "消耗", "−¥%.2f" % delta
+        elif delta < -0.005:
+            title, text = "充值", "+¥%.2f" % (-delta)
+        else:
+            title, text = "持平", "¥0.00"
+        rows.append({"title": title, "t": iso_label(cur_ts, tz_hours), "v": text, "raw": round(delta, 4)})
+        if len(rows) >= limit:
+            break
+    return rows
